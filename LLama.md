@@ -1,3 +1,51 @@
+## LLama Test
+
+```
+sudo apt update
+sudo apt install git vim tree make gcc
+sudo apt install python3 python3-pip
+
+# install nodejs
+curl -sL https://deb.nodesource.com/setup_19.x -o /tmp/nodesource_setup.sh
+sudo bash /tmp/nodesource_setup.sh
+sudo apt install nodejs
+npx dalai llama install 7B # download llama model
+
+
+# install repos
+git clone https://github.com/ggerganov/llama.cpp
+git clone https://github.com/facebookresearch/llama
+git clone https://github.com/nebuly-ai/nebullvm.git
+git clone https://github.com/tatsu-lab/stanford_alpaca.git
+
+# download models
+wget https://raw.githubusercontent.com/shawwn/llama-dl/main/llama.sh
+# update model to only download 7B
+MODEL_SIZE=7B TARGET_FOLDER=/home/ubuntu/models bash llama.sh
+
+
+python3 -m torch.distributed.run  --nproc_per_node 1 example.py --ckpt_dir /home/ubuntu/models/7B --tokenizer_path /home/ubuntu/models/tokenizer.model
+
+usage: run.py [-h] [--nnodes NNODES] [--nproc_per_node NPROC_PER_NODE] [--rdzv_backend RDZV_BACKEND] [--rdzv_endpoint RDZV_ENDPOINT]
+              [--rdzv_id RDZV_ID] [--rdzv_conf RDZV_CONF] [--standalone] [--max_restarts MAX_RESTARTS] [--monitor_interval MONITOR_INTERVAL]
+              [--start_method {spawn,fork,forkserver}] [--role ROLE] [-m] [--no_python] [--run_path] [--log_dir LOG_DIR] [-r REDIRECTS] [-t TEE]
+              [--node_rank NODE_RANK] [--master_addr MASTER_ADDR] [--master_port MASTER_PORT]
+              training_script ...
+run.py: error: unrecognized arguments: --ckpt_dir
+
+
+torchrun --nproc_per_node 1 example.py --ckpt_dir /home/ubuntu/models/7B --tokenizer_path /home/ubuntu/models/tokenizer.model
+
+torchrun command not found -> torch 已经1.13了，可能原因是不能
+
+
+# download artifacts
+wget -O artifacts.zip https://nbllabartifacts.blob.core.windows.net/chatllama/artifacts.zip\?sp\=r\&st\=2023-03-08T14:53:24Z\&se\=2100-03-08T22:53:24Z\&spr\=https\&sv\=2021-06-08\&sr\=b\&sig\=jqr%2B2ZkR0SW9RjV0pDOdQ%2BDulLXLjbZ36vmNd4XxxyQ%3D
+unzip artifacts.zip
+
+
+```
+
 
 ## LLama CPU inference
 
