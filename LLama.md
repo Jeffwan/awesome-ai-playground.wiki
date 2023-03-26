@@ -1,23 +1,27 @@
-## LLama Test
+## LLama UI
+
+https://github.com/cocktailpeanut/dalai is a project to serve llama and alpaca on laptop using CPU.
 
 ```
 sudo apt update
 sudo apt install git vim tree make gcc
 sudo apt install python3 python3-pip
 
-# install nodejs
+# install latest version nodejs
 curl -sL https://deb.nodesource.com/setup_19.x -o /tmp/nodesource_setup.sh
 sudo bash /tmp/nodesource_setup.sh
 sudo apt install nodejs
-npx dalai llama install 7B # download llama model
-
+npx dalai llama install 7B # download llama model automatically
 
 # install repos
 git clone https://github.com/ggerganov/llama.cpp
 git clone https://github.com/facebookresearch/llama
 git clone https://github.com/nebuly-ai/nebullvm.git
-git clone https://github.com/tatsu-lab/stanford_alpaca.git
+```
 
+## Llama native GPU inference
+
+```
 # download models
 wget https://raw.githubusercontent.com/shawwn/llama-dl/main/llama.sh
 # update model to only download 7B
@@ -45,8 +49,8 @@ unzip artifacts.zip
 
 ```
 
+GPU Usage metrics. 7B model can fit into one A10 card. 
 ```
-
 ubuntu@129-159-44-125:~$ nvidia-smi
 Fri Mar 17 21:37:32 2023
 +-----------------------------------------------------------------------------+
@@ -71,10 +75,89 @@ Fri Mar 17 21:37:32 2023
 ```
 
 
+```
+ubuntu@ip-172-31-12-2:~/llama$ ~/.local/bin/torchrun --nproc_per_node 1 example.py --ckpt_dir /home/ubuntu/llama.cpp/models/7B/ --tokenizer_path /home/ubuntu/llama.cpp/models/tokenizer.model
+Traceback (most recent call last):
+  File "example.py", line 119, in <module>
+    fire.Fire(main)
+  File "/home/ubuntu/.local/lib/python3.8/site-packages/fire/core.py", line 141, in Fire
+    component_trace = _Fire(component, args, parsed_flag_args, context, name)
+  File "/home/ubuntu/.local/lib/python3.8/site-packages/fire/core.py", line 475, in _Fire
+    component, remaining_args = _CallAndUpdateTrace(
+  File "/home/ubuntu/.local/lib/python3.8/site-packages/fire/core.py", line 691, in _CallAndUpdateTrace
+    component = fn(*varargs, **kwargs)
+  File "example.py", line 74, in main
+    local_rank, world_size = setup_model_parallel()
+  File "example.py", line 23, in setup_model_parallel
+    torch.distributed.init_process_group("nccl")
+  File "/home/ubuntu/.local/lib/python3.8/site-packages/torch/distributed/distributed_c10d.py", line 895, in init_process_group
+    default_pg = _new_process_group_helper(
+  File "/home/ubuntu/.local/lib/python3.8/site-packages/torch/distributed/distributed_c10d.py", line 1009, in _new_process_group_helper
+    backend_class = ProcessGroupNCCL(backend_prefix_store, group_rank, group_size, pg_options)
+RuntimeError: ProcessGroupNCCL is only supported with GPUs, no GPUs found!
+ERROR:torch.distributed.elastic.multiprocessing.api:failed (exitcode: 1) local_rank: 0 (pid: 17758) of binary: /usr/bin/python3
+Traceback (most recent call last):
+  File "/home/ubuntu/.local/bin/torchrun", line 8, in <module>
+    sys.exit(main())
+  File "/home/ubuntu/.local/lib/python3.8/site-packages/torch/distributed/elastic/multiprocessing/errors/__init__.py", line 346, in wrapper
+    return f(*args, **kwargs)
+  File "/home/ubuntu/.local/lib/python3.8/site-packages/torch/distributed/run.py", line 794, in main
+    run(args)
+  File "/home/ubuntu/.local/lib/python3.8/site-packages/torch/distributed/run.py", line 785, in run
+    elastic_launch(
+  File "/home/ubuntu/.local/lib/python3.8/site-packages/torch/distributed/launcher/api.py", line 134, in __call__
+    return launch_agent(self._config, self._entrypoint, list(args))
+  File "/home/ubuntu/.local/lib/python3.8/site-packages/torch/distributed/launcher/api.py", line 250, in launch_agent
+    raise ChildFailedError(
+torch.distributed.elastic.multiprocessing.errors.ChildFailedError:
+============================================================
+example.py FAILED
+------------------------------------------------------------
+Failures:
+  <NO_OTHER_FAILURES>
+------------------------------------------------------------
+Root Cause (first observed failure):
+[0]:
+  time      : 2023-03-17_00:18:52
+  host      : ip-172-31-12-2.us-west-2.compute.internal
+  rank      : 0 (local_rank: 0)
+  exitcode  : 1 (pid: 17758)
+  error_file: <N/A>
+  traceback : To enable traceback see: https://pytorch.org/docs/stable/elastic/errors.html
+============================================================
+```
+> Note it's impossible to use native code on CPU.
+
 
 
 ## LLama CPU inference
 
+https://github.com/ggerganov/llama.cpp is a project providing inference of [LLaMA](https://arxiv.org/abs/2302.13971) model in pure C/C++.
+
+```
+# build this repo
+git clone https://github.com/ggerganov/llama.cpp
+cd llama.cpp
+make
+
+# obtain the original LLaMA model weights and place them in ./models
+ls ./models
+65B 30B 13B 7B tokenizer_checklist.chk tokenizer.model
+
+# install Python dependencies
+python3 -m pip install torch numpy sentencepiece
+
+# convert the 7B model to ggml FP16 format
+python3 convert-pth-to-ggml.py models/7B/ 1
+
+# quantize the model to 4-bits
+python3 quantize.py 7B
+
+# run the inference
+./main -m ./models/7B/ggml-model-q4_0.bin -n 128
+```
+
+Firstly, download the 7B models and put into llama.cpp folder.
 ```
 ubuntu@ip-172-31-12-2:~/llama.cpp$ tree ~/llama.cpp/models/
 /home/ubuntu/llama.cpp/models/
@@ -99,19 +182,7 @@ ubuntu@ip-172-31-12-2:~/llama.cpp$ tree --du -h ~/llama.cpp/models/
   13G used in 1 directory, 5 files
 ```
 
-
-```
-ubuntu@ip-172-31-12-2:~/llama.cpp$ tree --du -h models/
-models/
-├── [ 25G]  7B
-│   ├── [ 100]  checklist.chk
-│   ├── [ 13G]  consolidated.00.pth
-│   ├── [ 13G]  ggml-model-f16.bin
-│   └── [ 101]  params.json
-├── [488K]  tokenizer.model
-└── [  50]  tokenizer_checklist.chk
-```
-
+ggml FP16 format
 ```
 ubuntu@ip-172-31-12-2:~/llama.cpp$ tree --du -h models/
 models/
@@ -128,8 +199,7 @@ models/
 ```
 
 ```
-
-ubuntu@ip-172-31-12-2:~/llama.cpp$ ./quantize.sh 7B
+ubuntu@ip-172-31-12-2:~/llama.cpp$ python3 quantize.py 7B
 llama_model_quantize: loading model from 'models/7B/ggml-model-f16.bin'
 llama_model_quantize: n_vocab = 32000
 llama_model_quantize: n_ctx   = 512
@@ -439,7 +509,6 @@ main:    total time = 160113.75 ms
 
 
 ```
-
 python3 convert-pth-to-ggml.py models/7B/ 0
 {'dim': 4096, 'multiple_of': 256, 'n_heads': 32, 'n_layers': 32, 'norm_eps': 1e-06, 'vocab_size': 32000}
 n_parts =  1
@@ -1027,57 +1096,4 @@ Processing variable: layers.31.attention_norm.weight with shape:  torch.Size([40
 Processing variable: layers.31.ffn_norm.weight with shape:  torch.Size([4096])  and type:  torch.float16
   Converting to float32
 Done. Output file: models/7B//ggml-model-f32.bin, (part  0 )
-```
-
-```
-
-ubuntu@ip-172-31-12-2:~/llama$ ~/.local/bin/torchrun --nproc_per_node 1 example.py --ckpt_dir /home/ubuntu/llama.cpp/models/7B/ --tokenizer_path /home/ubuntu/llama.cpp/models/tokenizer.model
-Traceback (most recent call last):
-  File "example.py", line 119, in <module>
-    fire.Fire(main)
-  File "/home/ubuntu/.local/lib/python3.8/site-packages/fire/core.py", line 141, in Fire
-    component_trace = _Fire(component, args, parsed_flag_args, context, name)
-  File "/home/ubuntu/.local/lib/python3.8/site-packages/fire/core.py", line 475, in _Fire
-    component, remaining_args = _CallAndUpdateTrace(
-  File "/home/ubuntu/.local/lib/python3.8/site-packages/fire/core.py", line 691, in _CallAndUpdateTrace
-    component = fn(*varargs, **kwargs)
-  File "example.py", line 74, in main
-    local_rank, world_size = setup_model_parallel()
-  File "example.py", line 23, in setup_model_parallel
-    torch.distributed.init_process_group("nccl")
-  File "/home/ubuntu/.local/lib/python3.8/site-packages/torch/distributed/distributed_c10d.py", line 895, in init_process_group
-    default_pg = _new_process_group_helper(
-  File "/home/ubuntu/.local/lib/python3.8/site-packages/torch/distributed/distributed_c10d.py", line 1009, in _new_process_group_helper
-    backend_class = ProcessGroupNCCL(backend_prefix_store, group_rank, group_size, pg_options)
-RuntimeError: ProcessGroupNCCL is only supported with GPUs, no GPUs found!
-ERROR:torch.distributed.elastic.multiprocessing.api:failed (exitcode: 1) local_rank: 0 (pid: 17758) of binary: /usr/bin/python3
-Traceback (most recent call last):
-  File "/home/ubuntu/.local/bin/torchrun", line 8, in <module>
-    sys.exit(main())
-  File "/home/ubuntu/.local/lib/python3.8/site-packages/torch/distributed/elastic/multiprocessing/errors/__init__.py", line 346, in wrapper
-    return f(*args, **kwargs)
-  File "/home/ubuntu/.local/lib/python3.8/site-packages/torch/distributed/run.py", line 794, in main
-    run(args)
-  File "/home/ubuntu/.local/lib/python3.8/site-packages/torch/distributed/run.py", line 785, in run
-    elastic_launch(
-  File "/home/ubuntu/.local/lib/python3.8/site-packages/torch/distributed/launcher/api.py", line 134, in __call__
-    return launch_agent(self._config, self._entrypoint, list(args))
-  File "/home/ubuntu/.local/lib/python3.8/site-packages/torch/distributed/launcher/api.py", line 250, in launch_agent
-    raise ChildFailedError(
-torch.distributed.elastic.multiprocessing.errors.ChildFailedError:
-============================================================
-example.py FAILED
-------------------------------------------------------------
-Failures:
-  <NO_OTHER_FAILURES>
-------------------------------------------------------------
-Root Cause (first observed failure):
-[0]:
-  time      : 2023-03-17_00:18:52
-  host      : ip-172-31-12-2.us-west-2.compute.internal
-  rank      : 0 (local_rank: 0)
-  exitcode  : 1 (pid: 17758)
-  error_file: <N/A>
-  traceback : To enable traceback see: https://pytorch.org/docs/stable/elastic/errors.html
-============================================================
 ```
