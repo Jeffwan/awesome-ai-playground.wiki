@@ -12,3 +12,6 @@ I feel I can totally get rid of AWS now. For my AI test cases, there're definite
 - Multiple image template provided, could even use stable-diffusion directly
 - Network is pretty slow. Take >15 mins to download 30GiB models weights.
 
+![Untitled](https://s3-us-west-2.amazonaws.com/secure.notion-static.com/60d290b4-e78b-4afe-9072-34e025ae0aa4/Untitled.png)
+
+runpods is pretty slow
