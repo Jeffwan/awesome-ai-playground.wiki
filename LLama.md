@@ -510,6 +510,11 @@ main:    total time = 160113.75 ms
 
 ```
 python3 convert-pth-to-ggml.py models/7B/ 0
+```
+<details>
+ <summary>Check logs </summary>
+
+```
 {'dim': 4096, 'multiple_of': 256, 'n_heads': 32, 'n_layers': 32, 'norm_eps': 1e-06, 'vocab_size': 32000}
 n_parts =  1
 Processing part  0
@@ -1097,3 +1102,5 @@ Processing variable: layers.31.ffn_norm.weight with shape:  torch.Size([4096])  
   Converting to float32
 Done. Output file: models/7B//ggml-model-f32.bin, (part  0 )
 ```
+
+</details>
