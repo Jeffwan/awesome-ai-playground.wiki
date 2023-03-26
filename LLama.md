@@ -200,6 +200,13 @@ models/
 
 ```
 ubuntu@ip-172-31-12-2:~/llama.cpp$ python3 quantize.py 7B
+```
+
+<details>
+ <summary>Check logs </summary>
+
+```
+ubuntu@ip-172-31-12-2:~/llama.cpp$ python3 quantize.py 7B
 llama_model_quantize: loading model from 'models/7B/ggml-model-f16.bin'
 llama_model_quantize: n_vocab = 32000
 llama_model_quantize: n_ctx   = 512
@@ -506,7 +513,7 @@ llama_model_quantize: hist: 0.000 0.022 0.019 0.033 0.053 0.078 0.104 0.125 0.13
 main: quantize time = 160113.75 ms
 main:    total time = 160113.75 ms
 ```
-
+</details>
 
 ```
 python3 convert-pth-to-ggml.py models/7B/ 0
@@ -515,6 +522,8 @@ python3 convert-pth-to-ggml.py models/7B/ 0
  <summary>Check logs </summary>
 
 ```
+$ python3 convert-pth-to-ggml.py models/7B/ 0
+
 {'dim': 4096, 'multiple_of': 256, 'n_heads': 32, 'n_layers': 32, 'norm_eps': 1e-06, 'vocab_size': 32000}
 n_parts =  1
 Processing part  0
