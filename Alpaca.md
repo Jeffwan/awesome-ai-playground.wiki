@@ -25,14 +25,14 @@ $ wget https://raw.githubusercontent.com/huggingface/transformers/main/src/trans
 
 $ pip install accelerate
 
-$ python3  convert_llama_weights_to_hf.py --input_dir /root/models/ --model_size 7B --output_dir /root/models/llama_7B
+$ python3  convert_llama_weights_to_hf.py --input_dir $HOME/models/ --model_size 7B --output_dir $HOME/models/llama_7B
 Fetching all parameters from the checkpoint at /root/models/7B.
 Loading the checkpoint in a Llama model.
 Loading checkpoint shards: 100%|███████████████████████████████████████████████████████████████████████████████████████████████████████| 33/33 [00:06<00:00,  5.41it/s]
 Saving in the Transformers format.
 Fetching the tokenizer from /root/models/tokenizer.model.
 
-$ root@edcc86f8c8f4:~# tree --du -h /root/models/llama_7B/
+$ root@edcc86f8c8f4:~# tree --du -h /$HOME/models/llama_7B/
 /root/models/llama_7B/
 ├── [ 472]  config.json
 ├── [ 137]  generation_config.json
@@ -687,7 +687,8 @@ Tue Mar 21 05:32:50 2023
 ```
 git clone https://github.com/tloen/alpaca-lora.git
 
-pip3 intall 
+# Note: this will replace the transformer we installed.
+pip3 install -r requirements.txt
 ```
 
 use local model instead, do not use `decapoda-research/llama-7b-hf` from instructions.
