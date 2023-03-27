@@ -4,6 +4,7 @@
 sudo apt update
 sudo apt install -y git vim tree make gcc git-lfs
 sudo apt install -y python3 python3-pip python3-setuptools
+pip install -U pip setuptools 
 ```
 
 Option 1: Download model using scripts from community -> Unfortunately, by 03/26/2023, this way has been blocked due to DMCA takedown. I do find snapshots available. Use gist link instead
