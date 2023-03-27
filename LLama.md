@@ -77,6 +77,9 @@ Fri Mar 17 21:37:32 2023
 ```
 
 > Note, code is implemented in GPU way without considering compatibility. It's impossible to use native code on CPU.
+
+<details>
+ <summary>Check error logs on CPU machine</summary>
 ```
 ubuntu@ip-172-31-12-2:~/llama$ ~/.local/bin/torchrun --nproc_per_node 1 example.py --ckpt_dir /home/ubuntu/llama.cpp/models/7B/ --tokenizer_path /home/ubuntu/llama.cpp/models/tokenizer.model
 Traceback (most recent call last):
@@ -128,6 +131,7 @@ Root Cause (first observed failure):
   traceback : To enable traceback see: https://pytorch.org/docs/stable/elastic/errors.html
 ============================================================
 ```
+</details>
 
 ## LLama CPU inference
 
