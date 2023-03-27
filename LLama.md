@@ -1,22 +1,9 @@
-## LLama UI
-
-https://github.com/cocktailpeanut/dalai is a project to serve llama and alpaca on laptop using CPU.
+## Prerequiste
 
 ```
 sudo apt update
 sudo apt install git vim tree make gcc git-lfs
 sudo apt install python3 python3-pip
-
-# install latest version nodejs
-curl -sL https://deb.nodesource.com/setup_19.x -o /tmp/nodesource_setup.sh
-sudo bash /tmp/nodesource_setup.sh
-sudo apt install nodejs
-npx dalai llama install 7B # download llama model automatically
-
-# install repos
-git clone https://github.com/ggerganov/llama.cpp
-git clone https://github.com/facebookresearch/llama
-git clone https://github.com/nebuly-ai/nebullvm.git
 ```
 
 ## Llama native GPU inference
@@ -1105,5 +1092,22 @@ Processing variable: layers.31.ffn_norm.weight with shape:  torch.Size([4096])  
   Converting to float32
 Done. Output file: models/7B//ggml-model-f32.bin, (part  0 )
 ```
-
 </details>
+
+
+## LLama UI
+
+https://github.com/cocktailpeanut/dalai is a project to serve llama and alpaca on laptop using CPU.
+
+```
+# install latest version nodejs
+curl -sL https://deb.nodesource.com/setup_19.x -o /tmp/nodesource_setup.sh
+sudo bash /tmp/nodesource_setup.sh
+sudo apt install nodejs
+npx dalai llama install 7B # download llama model automatically
+
+# install repos
+git clone https://github.com/ggerganov/llama.cpp
+git clone https://github.com/facebookresearch/llama
+git clone https://github.com/nebuly-ai/nebullvm.git
+```
