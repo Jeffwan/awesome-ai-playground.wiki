@@ -1,4 +1,4 @@
-## Prerequiste
+## Prerequisite
 
 ```
 sudo apt update
@@ -6,21 +6,42 @@ sudo apt install git vim tree make gcc git-lfs
 sudo apt install python3 python3-pip
 ```
 
-## Llama native GPU inference
-
+Option 1: Download model using scripts from community -> Unfortunately, by 03/26/2023, this way has been blocked due to DMCA takedown.
 ```
-# download models -> this way has been blocked..
+# download models
 wget https://raw.githubusercontent.com/shawwn/llama-dl/main/llama.sh
-# update model to only download 7B
+
+# Download the 7B models and put into models folder.
 MODEL_SIZE=7B TARGET_FOLDER=/home/ubuntu/models bash llama.sh
+
+# model structure
+ubuntu@ip-172-31-12-2:~/$ tree ~/models/
+/home/ubuntu/llama.cpp/models/
+├── 7B
+│   ├── checklist.chk
+│   ├── consolidated.00.pth
+│   └── params.json
+├── tokenizer.model
+└── tokenizer_checklist.chk
 ```
 
-
+Option 2: Download copies from Hugging Face. Not sure whether these copies will be deleted or blocked in future.
 ```
-# download model from Hugging Face
+# Download model from Hugging Face
 git clone https://huggingface.co/nyanko7/LLaMA-7B
+
+# Model structure, it's different from official folder structure, model checkpoint and tokenizer are in the same level
+ubuntu@test:~/llama.cpp$ tree ../LLaMA-7B/
+../LLaMA-7B/
+├── README.md
+├── checklist.chk
+├── consolidated.00.pth
+├── params.json
+└── tokenizer.model
 ```
 
+
+## Llama native GPU inference
 
 ```
 # Install dependencies
@@ -55,7 +76,7 @@ Fri Mar 17 21:37:32 2023
 +-----------------------------------------------------------------------------+
 ```
 
-
+> Note, code is implemented in GPU way without considering compatibility. It's impossible to use native code on CPU.
 ```
 ubuntu@ip-172-31-12-2:~/llama$ ~/.local/bin/torchrun --nproc_per_node 1 example.py --ckpt_dir /home/ubuntu/llama.cpp/models/7B/ --tokenizer_path /home/ubuntu/llama.cpp/models/tokenizer.model
 Traceback (most recent call last):
@@ -107,9 +128,6 @@ Root Cause (first observed failure):
   traceback : To enable traceback see: https://pytorch.org/docs/stable/elastic/errors.html
 ============================================================
 ```
-> Note it's impossible to use native code on CPU.
-
-
 
 ## LLama CPU inference
 
@@ -139,17 +157,6 @@ python3 quantize.py 7B
 ./main -m ./models/7B/ggml-model-q4_0.bin -n 128
 ```
 
-Firstly, download the 7B models and put into llama.cpp folder.
-```
-ubuntu@ip-172-31-12-2:~/llama.cpp$ tree ~/llama.cpp/models/
-/home/ubuntu/llama.cpp/models/
-├── 7B
-│   ├── checklist.chk
-│   ├── consolidated.00.pth
-│   └── params.json
-├── tokenizer.model
-└── tokenizer_checklist.chk
-```
 
 ```
 ubuntu@ip-172-31-12-2:~/llama.cpp$ tree --du -h ~/llama.cpp/models/
