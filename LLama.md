@@ -40,7 +40,6 @@ ubuntu@test:~/llama.cpp$ tree ../LLaMA-7B/
 └── tokenizer.model
 ```
 
-
 ## Llama native GPU inference
 
 ```
@@ -155,6 +154,7 @@ python3 -m pip install torch numpy sentencepiece
 python3 convert-pth-to-ggml.py models/7B/ 1
 
 # quantize the model to 4-bits
+# Note: seems arguments of quantize.py doesn't work, if we store model outside, it's better to cp models using FB's format under `./models`
 python3 quantize.py 7B
 
 # run the inference
