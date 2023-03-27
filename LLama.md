@@ -175,7 +175,7 @@ ubuntu@ip-172-31-12-2:~/llama.cpp$ tree --du -h ~/llama.cpp/models/
   13G used in 1 directory, 5 files
 ```
 
-ggml FP16 format
+ggml FP16 and Q4 file size
 ```
 ubuntu@ip-172-31-12-2:~/llama.cpp$ tree --du -h models/
 models/
