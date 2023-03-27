@@ -1,6 +1,13 @@
 
 ## Preparation
 
+Download alpaca code base,
+
+```
+git clone https://github.com/tatsu-lab/stanford_alpaca.git
+```
+
+
 Since we plan to use `transformer`, we need to covert weights to hugging face format. 
 ```
 wget https://raw.githubusercontent.com/huggingface/transformers/main/src/transformers/models/llama/convert_llama_weights_to_hf.py
