@@ -40,6 +40,10 @@ ubuntu@test:~/llama.cpp$ tree ../LLaMA-7B/
 └── tokenizer.model
 ```
 
+Option 3: Use BT download
+ref: https://www.tomshardware.com/how-to/create-ai-chatbot-server-on-raspberry-pi
+I have not tried it yet.
+
 ## Llama native GPU inference
 
 ```
