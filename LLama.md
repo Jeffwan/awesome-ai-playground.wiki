@@ -16,6 +16,8 @@ wget https://gist.githubusercontent.com/Jeffwan/18b2c98897aee9a8c773efeb7c71ff55
 
 # Download the 7B models and put into models folder.
 MODEL_SIZE=7B TARGET_FOLDER=/home/ubuntu/models bash llama.sh
+# Latest commands
+bash llama-download.sh 7B /home/ubuntu/models
 
 # model structure
 ubuntu@ip-172-31-12-2:~/$ tree ~/models/
