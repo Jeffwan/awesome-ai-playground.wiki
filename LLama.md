@@ -16,7 +16,7 @@ MODEL_SIZE=7B TARGET_FOLDER=/home/ubuntu/models bash llama.sh
 
 # model structure
 ubuntu@ip-172-31-12-2:~/$ tree ~/models/
-/home/ubuntu/llama.cpp/models/
+/home/ubuntu/models/
 ├── 7B
 │   ├── checklist.chk
 │   ├── consolidated.00.pth
