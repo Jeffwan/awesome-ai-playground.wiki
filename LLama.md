@@ -1119,3 +1119,5 @@ git clone https://github.com/ggerganov/llama.cpp
 git clone https://github.com/facebookresearch/llama
 git clone https://github.com/nebuly-ai/nebullvm.git
 ```
+
+> Note: dalai builds on top of lots of tools, by 03/26/2023, I notice it can not download models correctly, maybe due to llama.sh issue. I won't use such way in future. 
