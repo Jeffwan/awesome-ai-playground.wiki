@@ -613,24 +613,64 @@ torch.cuda.OutOfMemoryError: CUDA out of memory. Tried to allocate 1.95 GiB (GPU
 #### Lora UI
 
 ```
-ubuntu@192-9-155-93:~/llama-7b-hf$ git push https://huggingface.co/jeffwan/llama-7b-hf
-Username for 'https://huggingface.co': jeffwan
-Password for 'https://jeffwan@huggingface.co':
-Username for 'https://huggingface.co': | 0 B/s
-Password for 'https://huggingface.co':
-Username for 'https://huggingface.co':
-Password for 'https://huggingface.co':
-Username for 'https://huggingface.co': jeffwan
-Password for 'https://jeffwan@huggingface.co':
-batch response:
-You need to configure your repository to enable upload of files > 5GB.
-Run "huggingface-cli lfs-enable-largefiles ./path/to/your/repo" and try again.
 
-error: failed to push some refs to 'https://huggingface.co/jeffwan/llama-7b-hf'
+ubuntu@192-9-155-93:~/alpaca-lora$  python generate.py --load_8bit --base_model '/home/ubuntu/models/llama_7B/' --lora_weights 'tloen/alpaca-lora-7b'
+/home/ubuntu/.local/lib/python3.8/site-packages/pandas/core/computation/expressions.py:20: UserWarning: Pandas requires version '2.7.3' or newer of 'numexpr' (version '2.7.1' currently installed).
+  from pandas.core.computation.check import NUMEXPR_INSTALLED
+2023-03-27 21:14:01.077459: I tensorflow/core/util/util.cc:169] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+--------------------------------------------------------------------------
+WARNING: No preset parameters were found for the device that Open MPI
+detected:
 
-ubuntu@192-9-155-93:~/llama-7b-hf$ huggingface-cli lfs-enable-largefiles ~/llama-7b-hf/
-Local repo set up for largefiles
+  Local host:            192-9-155-93
+  Device name:           mlx5_0
+  Device vendor ID:      0x02c9
+  Device vendor part ID: 4126
+
+Default device parameters will be used, which may result in lower
+performance.  You can edit any of the files specified by the
+btl_openib_device_param_files MCA parameter to set values for your
+device.
+
+NOTE: You can turn off this warning by setting the MCA parameter
+      btl_openib_warn_no_device_params_found to 0.
+--------------------------------------------------------------------------
+--------------------------------------------------------------------------
+No OpenFabrics connection schemes reported that they were able to be
+used on a specific port.  As such, the openib BTL (OpenFabrics
+support) will be disabled for this port.
+
+  Local host:           192-9-155-93
+  Local device:         mlx5_0
+  Local port:           1
+  CPCs attempted:       udcm
+--------------------------------------------------------------------------
+
+===================================BUG REPORT===================================
+Welcome to bitsandbytes. For bug reports, please submit your error trace to: https://github.com/TimDettmers/bitsandbytes/issues
+================================================================================
+CUDA_SETUP: WARNING! libcudart.so not found in any environmental path. Searching /usr/local/cuda/lib64...
+/home/ubuntu/.local/lib/python3.8/site-packages/bitsandbytes/cuda_setup/main.py:136: UserWarning: WARNING: The following directories listed in your path were found to be non-existent: {PosixPath('/usr/local/cuda/lib64')}
+  warn(msg)
+/home/ubuntu/.local/lib/python3.8/site-packages/bitsandbytes/cuda_setup/main.py:136: UserWarning: WARNING: No libcudart.so found! Install CUDA or the cudatoolkit package (anaconda)!
+  warn(msg)
+CUDA SETUP: Highest compute capability among GPUs detected: 8.6
+CUDA SETUP: Detected CUDA version 117
+CUDA SETUP: Loading binary /home/ubuntu/.local/lib/python3.8/site-packages/bitsandbytes/libbitsandbytes_cpu.so...
+Loading checkpoint shards: 100%|██████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████| 2/2 [00:07<00:00,  3.98s/it]
+Downloading (…)/adapter_config.json: 100%|█████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████| 370/370 [00:00<00:00, 86.8kB/s]
+Downloading adapter_model.bin: 100%|████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████| 16.8M/16.8M [00:00<00:00, 101MB/s]
+/home/ubuntu/.local/lib/python3.8/site-packages/gradio/inputs.py:27: UserWarning: Usage of gradio.inputs is deprecated, and will not be supported in the future, please import your component from gradio.components
+  warnings.warn(
+/home/ubuntu/.local/lib/python3.8/site-packages/gradio/deprecation.py:40: UserWarning: `optional` parameter is deprecated, and it has no effect
+  warnings.warn(value)
+/home/ubuntu/.local/lib/python3.8/site-packages/gradio/deprecation.py:40: UserWarning: `numeric` parameter is deprecated, and it has no effect
+  warnings.warn(value)
+Running on local URL:  http://127.0.0.1:7860
+
+To create a public link, set `share=True` in `launch()`.
 ```
+
 > Note: this is no way to visit it publicly. Seems it's not listening 0.0.0.0. I update code as suggest to get a public link. 
 
 ![image](https://user-images.githubusercontent.com/4739316/228083891-374bb285-c257-4f93-a54d-9b250963847c.png)
