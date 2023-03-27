@@ -426,10 +426,11 @@ diff ~/models/llama_7B/tokenizer.model  ~/models/tokenizer.model
 ```
 
 
-
 ## Fine tune training
 
 ```
+pip3 install -r requirements.txt
+
 torchrun --nproc_per_node=4 --master_port=3192 train.py \
     --model_name_or_path /root/models/llama_7B \
     --data_path ./alpaca_data.json \
@@ -449,7 +450,7 @@ torchrun --nproc_per_node=4 --master_port=3192 train.py \
     --lr_scheduler_type "cosine" \
     --logging_steps 1 \
     --fsdp "full_shard auto_wrap" \
-    --fsdp_transformer_layer_cls_to_wrap 'LLaMADecoderLayer' \
+    --fsdp_transformer_layer_cls_to_wrap 'LlamaDecoderLayer' \
     --tf32 True
 ```
 
@@ -681,4 +682,9 @@ Tue Mar 21 05:32:50 2023
 ```
 
 
+## Lora
+
+```
+git clone https://github.com/tloen/alpaca-lora.git
+```
 
