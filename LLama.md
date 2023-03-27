@@ -4,7 +4,7 @@ https://github.com/cocktailpeanut/dalai is a project to serve llama and alpaca o
 
 ```
 sudo apt update
-sudo apt install git vim tree make gcc
+sudo apt install git vim tree make gcc git-lfs
 sudo apt install python3 python3-pip
 
 # install latest version nodejs
