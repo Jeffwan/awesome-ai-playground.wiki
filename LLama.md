@@ -10,6 +10,8 @@ Option 1: Download model using scripts from community -> Unfortunately, by 03/26
 ```
 # download models
 wget https://raw.githubusercontent.com/shawwn/llama-dl/main/llama.sh
+wget https://gist.githubusercontent.com/Jeffwan/18b2c98897aee9a8c773efeb7c71ff55/raw/15d70a694988ebfb1d2ee6374806554a8349eb58/llama-download.sh # snapshot
+
 
 # Download the 7B models and put into models folder.
 MODEL_SIZE=7B TARGET_FOLDER=/home/ubuntu/models bash llama.sh
