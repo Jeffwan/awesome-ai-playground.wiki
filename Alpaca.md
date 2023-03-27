@@ -781,8 +781,8 @@ python finetune.py \
     --base_model '/root/models/llama_7B/' \
     --data_path './alpaca_data_cleaned.json' \
     --output_dir './lora-alpaca' \
-    --batch_size 128 \
-    --micro_batch_size 4 \
+    --batch_size 512 \
+    --micro_batch_size 16 \
     --num_epochs 3 \
     --learning_rate 1e-4 \
     --cutoff_len 512 \
@@ -793,4 +793,28 @@ python finetune.py \
     --lora_target_modules '[q_proj,v_proj]' \
     --train_on_inputs \
     --group_by_length
+```
+
+```
+root@edcc86f8c8f4:~# nvidia-smi
+Mon Mar 27 07:05:50 2023
++-----------------------------------------------------------------------------+
+| NVIDIA-SMI 515.65.01    Driver Version: 515.65.01    CUDA Version: 11.7     |
+|-------------------------------+----------------------+----------------------+
+| GPU  Name        Persistence-M| Bus-Id        Disp.A | Volatile Uncorr. ECC |
+| Fan  Temp  Perf  Pwr:Usage/Cap|         Memory-Usage | GPU-Util  Compute M. |
+|                               |                      |               MIG M. |
+|===============================+======================+======================|
+|   0  NVIDIA A100 80G...  On   | 00000000:06:00.0 Off |                    0 |
+| N/A   62C    P0   257W / 300W |  15485MiB / 81920MiB |     90%      Default |
+|                               |                      |             Disabled |
++-------------------------------+----------------------+----------------------+
+
++-----------------------------------------------------------------------------+
+| Processes:                                                                  |
+|  GPU   GI   CI        PID   Type   Process name                  GPU Memory |
+|        ID   ID                                                   Usage      |
+|=============================================================================|
++-----------------------------------------------------------------------------+
+root@edcc86f8c8f4:~#
 ```
