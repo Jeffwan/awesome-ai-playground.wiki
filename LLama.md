@@ -53,7 +53,7 @@ I have not tried it yet.
 pip3 install -r requirements.txt
 
 # Run example
-python3 -m torch.distributed.run  --nproc_per_node 1 example.py --ckpt_dir /home/ubuntu/LLaMA-7B --tokenizer_path /home/ubuntu/LLaMA-7B/tokenizer.model
+python3 -m torch.distributed.run  --nproc_per_node 1 example.py --ckpt_dir /home/ubuntu/models/7B --tokenizer_path /home/ubuntu/models/tokenizer.model
 ```
 
 GPU Usage metrics. 7B model can fit into one A10 card. 
