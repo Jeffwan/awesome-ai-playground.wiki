@@ -820,7 +820,7 @@ Mon Mar 27 07:05:50 2023
 root@edcc86f8c8f4:~#
 ```
 
-Problem 1: assert failed in finetune code.
+- Problem 1: assert failed in finetune code.
 
 After I move to another GPU machine, finetune code doesn't work and I notice there's no update at that moment. I try to run `transformers._import_structure["models.llama"]` but can not find `LlamaTokenizer`. issue created to track the problem.
 
@@ -834,7 +834,15 @@ Traceback (most recent call last):
 AssertionError: LLaMA is now in HuggingFace's main branch.
 ```
 
-Problem 2: undefined symbol: cget_col_row_stats
+> Note: Seems I can not reproduce it now. It does print `LlamaTokenizer`
+
+```
+>>> transformers._import_structure["models.llama"]
+['LLAMA_PRETRAINED_CONFIG_ARCHIVE_MAP', 'LlamaConfig', 'LlamaTokenizer', 'LlamaForCausalLM', 'LlamaForSequenceClassification', 'LlamaModel', 'LlamaPreTrainedModel']
+```
+
+
+- Problem 2: undefined symbol: cget_col_row_stats
 
 Find some reference https://github.com/tloen/alpaca-lora/issues/46 and https://github.com/TimDettmers/bitsandbytes/issues/156#issuecomment-1474056975. 
 
@@ -879,7 +887,7 @@ code fix
 ubuntu@192-9-155-93:~/alpaca-lora$ cp /home/ubuntu/.local/lib/python3.8/site-packages/bitsandbytes/libbitsandbytes_cuda117.so /home/ubuntu/.local/lib/python3.8/site-packages/bitsandbytes/libbitsandbytes_cpu.so
 ```
 
-Problem 3: OOM
+- Problem 3: OOM
 
 In order to fast finetune the model, I use global batch 256 and micro batch 64. At the begging, it's already > 20GB on A10 machine, later on it's OOM. 
 
