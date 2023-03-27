@@ -79,6 +79,7 @@ Fri Mar 17 21:37:32 2023
 
 <details>
  <summary>Check error logs on CPU machine</summary>
+
 ```
 ubuntu@ip-172-31-12-2:~/llama$ ~/.local/bin/torchrun --nproc_per_node 1 example.py --ckpt_dir /home/ubuntu/llama.cpp/models/7B/ --tokenizer_path /home/ubuntu/llama.cpp/models/tokenizer.model
 Traceback (most recent call last):
