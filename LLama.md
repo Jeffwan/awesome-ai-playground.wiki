@@ -6,7 +6,7 @@ sudo apt install git vim tree make gcc git-lfs
 sudo apt install python3 python3-pip
 ```
 
-Option 1: Download model using scripts from community -> Unfortunately, by 03/26/2023, this way has been blocked due to DMCA takedown.
+Option 1: Download model using scripts from community -> Unfortunately, by 03/26/2023, this way has been blocked due to DMCA takedown. I do find snapshots available. Use gist link instead
 ```
 # download models
 wget https://raw.githubusercontent.com/shawwn/llama-dl/main/llama.sh
