@@ -45,7 +45,7 @@ $ root@edcc86f8c8f4:~# tree --du -h /root/models/llama_7B/
 
 ```
 
-## Model format
+## 7B transformer Model format
 
 ```
 # config.json
