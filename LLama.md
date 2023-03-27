@@ -49,6 +49,8 @@ I have not tried it yet.
 ## Llama native GPU inference
 
 ```
+git clone https://github.com/facebookresearch/llama
+
 # Install dependencies
 pip3 install -r requirements.txt
 
