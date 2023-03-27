@@ -7,8 +7,19 @@ Download alpaca code base,
 git clone https://github.com/tatsu-lab/stanford_alpaca.git
 ```
 
+Install nightly transformer packages
+> Note: LLama support has been merged into master but have not been released yet, that's why we need to install nightly version for testing.
 
-Since we plan to use `transformer`, we need to covert weights to hugging face format. 
+```
+git clone https://github.com/huggingface/transformers.git
+cd transformers
+pip3 install -e .
+pip3 list | grep transformers
+transformers             4.28.0.dev0  /root/transformers
+```
+
+
+Since we plan to use `transformers`, we need to covert weights to hugging face format. 
 ```
 wget https://raw.githubusercontent.com/huggingface/transformers/main/src/transformers/models/llama/convert_llama_weights_to_hf.py
 
@@ -20,6 +31,9 @@ Saving in the Transformers format.
 Fetching the tokenizer from /root/models/tokenizer.model.
 ```
 
+```
+
+```
 
 
 
