@@ -36,28 +36,11 @@ git clone https://huggingface.co/nyanko7/LLaMA-7B
 
 
 ```
-# install torch
-pip3 install torch
+# Install dependencies
+pip3 install -r requirements.txt
 
+# Run example
 python3 -m torch.distributed.run  --nproc_per_node 1 example.py --ckpt_dir /home/ubuntu/LLaMA-7B --tokenizer_path /home/ubuntu/LLaMA-7B/tokenizer.model
-
-usage: run.py [-h] [--nnodes NNODES] [--nproc_per_node NPROC_PER_NODE] [--rdzv_backend RDZV_BACKEND] [--rdzv_endpoint RDZV_ENDPOINT]
-              [--rdzv_id RDZV_ID] [--rdzv_conf RDZV_CONF] [--standalone] [--max_restarts MAX_RESTARTS] [--monitor_interval MONITOR_INTERVAL]
-              [--start_method {spawn,fork,forkserver}] [--role ROLE] [-m] [--no_python] [--run_path] [--log_dir LOG_DIR] [-r REDIRECTS] [-t TEE]
-              [--node_rank NODE_RANK] [--master_addr MASTER_ADDR] [--master_port MASTER_PORT]
-              training_script ...
-run.py: error: unrecognized arguments: --ckpt_dir
-
-
-torchrun --nproc_per_node 1 example.py --ckpt_dir /home/ubuntu/models/7B --tokenizer_path /home/ubuntu/models/tokenizer.model
-
-torchrun command not found -> torch 已经1.13了，可能原因是不能
-
-
-# download artifacts
-wget -O artifacts.zip https://nbllabartifacts.blob.core.windows.net/chatllama/artifacts.zip\?sp\=r\&st\=2023-03-08T14:53:24Z\&se\=2100-03-08T22:53:24Z\&spr\=https\&sv\=2021-06-08\&sr\=b\&sig\=jqr%2B2ZkR0SW9RjV0pDOdQ%2BDulLXLjbZ36vmNd4XxxyQ%3D
-unzip artifacts.zip
-
 ```
 
 GPU Usage metrics. 7B model can fit into one A10 card. 
