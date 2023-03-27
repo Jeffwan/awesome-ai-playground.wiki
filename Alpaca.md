@@ -819,3 +819,124 @@ Mon Mar 27 07:05:50 2023
 +-----------------------------------------------------------------------------+
 root@edcc86f8c8f4:~#
 ```
+
+Problem 1: assert failed in finetune code.
+
+After I move to another GPU machine, finetune code doesn't work and I notice there's no update at that moment. I try to run `transformers._import_structure["models.llama"]` but can not find `LlamaTokenizer`. issue created to track the problem.
+
+```
+ubuntu@192-9-155-93:~/alpaca-lora$ python3 finetune.py  --base_model '/home/ubuntu/llama_7B/'  --data_path './alpaca_data_cleaned.json' --output_dir './lora-alpaca'
+/home/ubuntu/.local/lib/python3.8/site-packages/pandas/core/computation/expressions.py:20: UserWarning: Pandas requires version '2.7.3' or newer of 'numexpr' (version '2.7.1' currently installed).
+  from pandas.core.computation.check import NUMEXPR_INSTALLED
+Traceback (most recent call last):
+  File "finetune.py", line 17, in <module>
+    assert (
+AssertionError: LLaMA is now in HuggingFace's main branch.
+```
+
+Problem 2: undefined symbol: cget_col_row_stats
+
+Find some reference https://github.com/tloen/alpaca-lora/issues/46 and https://github.com/TimDettmers/bitsandbytes/issues/156#issuecomment-1474056975. 
+
+```
+Traceback (most recent call last):
+  File "finetune.py", line 259, in <module>
+    fire.Fire(train)
+  File "/home/ubuntu/.local/lib/python3.8/site-packages/fire/core.py", line 141, in Fire
+    component_trace = _Fire(component, args, parsed_flag_args, context, name)
+  File "/home/ubuntu/.local/lib/python3.8/site-packages/fire/core.py", line 475, in _Fire
+    component, remaining_args = _CallAndUpdateTrace(
+  File "/home/ubuntu/.local/lib/python3.8/site-packages/fire/core.py", line 691, in _CallAndUpdateTrace
+    component = fn(*varargs, **kwargs)
+  File "finetune.py", line 84, in train
+    model = LlamaForCausalLM.from_pretrained(
+  File "/home/ubuntu/.local/lib/python3.8/site-packages/transformers/modeling_utils.py", line 2656, in from_pretrained
+    ) = cls._load_pretrained_model(
+  File "/home/ubuntu/.local/lib/python3.8/site-packages/transformers/modeling_utils.py", line 2979, in _load_pretrained_model
+    new_error_msgs, offload_index, state_dict_index = _load_state_dict_into_meta_model(
+  File "/home/ubuntu/.local/lib/python3.8/site-packages/transformers/modeling_utils.py", line 673, in _load_state_dict_into_meta_model
+    set_module_8bit_tensor_to_device(model, param_name, param_device, value=param)
+  File "/home/ubuntu/.local/lib/python3.8/site-packages/transformers/utils/bitsandbytes.py", line 70, in set_module_8bit_tensor_to_device
+    new_value = bnb.nn.Int8Params(new_value, requires_grad=False, has_fp16_weights=has_fp16_weights).to(device)
+  File "/home/ubuntu/.local/lib/python3.8/site-packages/bitsandbytes/nn/modules.py", line 196, in to
+    return self.cuda(device)
+  File "/home/ubuntu/.local/lib/python3.8/site-packages/bitsandbytes/nn/modules.py", line 160, in cuda
+    CB, CBt, SCB, SCBt, coo_tensorB = bnb.functional.double_quant(B)
+  File "/home/ubuntu/.local/lib/python3.8/site-packages/bitsandbytes/functional.py", line 1616, in double_quant
+    row_stats, col_stats, nnz_row_ptr = get_colrow_absmax(
+  File "/home/ubuntu/.local/lib/python3.8/site-packages/bitsandbytes/functional.py", line 1505, in get_colrow_absmax
+    lib.cget_col_row_stats(ptrA, ptrRowStats, ptrColStats, ptrNnzrows, ct.c_float(threshold), rows, cols)
+  File "/usr/lib/python3.8/ctypes/__init__.py", line 386, in __getattr__
+    func = self.__getitem__(name)
+  File "/usr/lib/python3.8/ctypes/__init__.py", line 391, in __getitem__
+    func = self._FuncPtr((name_or_ordinal, self))
+AttributeError: /home/ubuntu/.local/lib/python3.8/site-packages/bitsandbytes/libbitsandbytes_cpu.so: undefined symbol: cget_col_row_stats
+
+```
+
+code fix
+```
+ubuntu@192-9-155-93:~/alpaca-lora$ cp /home/ubuntu/.local/lib/python3.8/site-packages/bitsandbytes/libbitsandbytes_cuda117.so /home/ubuntu/.local/lib/python3.8/site-packages/bitsandbytes/libbitsandbytes_cpu.so
+```
+
+Problem 3: OOM
+
+In order to fast finetune the model, I use global batch 256 and micro batch 64. At the begging, it's already > 20GB on A10 machine, later on it's OOM. 
+
+```
+trainable params: 4194304 || all params: 6742609920 || trainable%: 0.06220594176090199
+ 16%|█▋        | 64/389 [33:35<2:51:47, 31.72s/it]
+
+ 17%|█▋        | 67/389 [35:07<2:48:02, 31.31s/it]{'loss': 2.2668, 'learning_rate': 2.6999999999999996e-05, 'epoch': 0.03}
+{'loss': 2.2102, 'learning_rate': 5.6999999999999996e-05, 'epoch': 0.05}
+{'loss': 2.0028, 'learning_rate': 8.699999999999999e-05, 'epoch': 0.08}
+{'loss': 1.5893, 'learning_rate': 0.000117, 'epoch': 0.1}
+{'loss': 1.2645, 'learning_rate': 0.000147, 'epoch': 0.13}
+{'loss': 1.1417, 'learning_rate': 0.00017699999999999997, 'epoch': 0.15}
+Traceback (most recent call last):
+  File "finetune.py", line 259, in <module>
+    fire.Fire(train)
+  File "/home/ubuntu/.local/lib/python3.8/site-packages/fire/core.py", line 141, in Fire
+    component_trace = _Fire(component, args, parsed_flag_args, context, name)
+  File "/home/ubuntu/.local/lib/python3.8/site-packages/fire/core.py", line 475, in _Fire
+    component, remaining_args = _CallAndUpdateTrace(
+  File "/home/ubuntu/.local/lib/python3.8/site-packages/fire/core.py", line 691, in _CallAndUpdateTrace
+    component = fn(*varargs, **kwargs)
+  File "finetune.py", line 226, in train
+    trainer.train(resume_from_checkpoint=resume_from_checkpoint)
+  File "/home/ubuntu/.local/lib/python3.8/site-packages/transformers/trainer.py", line 1644, in train
+    return inner_training_loop(
+  File "/home/ubuntu/.local/lib/python3.8/site-packages/transformers/trainer.py", line 1911, in _inner_training_loop
+    tr_loss_step = self.training_step(model, inputs)
+  File "/home/ubuntu/.local/lib/python3.8/site-packages/transformers/trainer.py", line 2657, in training_step
+    loss = self.compute_loss(model, inputs)
+  File "/home/ubuntu/.local/lib/python3.8/site-packages/transformers/trainer.py", line 2689, in compute_loss
+    outputs = model(**inputs)
+  File "/home/ubuntu/.local/lib/python3.8/site-packages/torch/nn/modules/module.py", line 1501, in _call_impl
+    return forward_call(*args, **kwargs)
+  File "/home/ubuntu/.local/lib/python3.8/site-packages/peft/peft_model.py", line 529, in forward
+    return self.base_model(
+  File "/home/ubuntu/.local/lib/python3.8/site-packages/torch/nn/modules/module.py", line 1501, in _call_impl
+    return forward_call(*args, **kwargs)
+  File "/home/ubuntu/.local/lib/python3.8/site-packages/accelerate/hooks.py", line 165, in new_forward
+    output = old_forward(*args, **kwargs)
+  File "/home/ubuntu/.local/lib/python3.8/site-packages/transformers/models/llama/modeling_llama.py", line 731, in forward
+    loss = loss_fct(shift_logits, shift_labels)
+  File "/home/ubuntu/.local/lib/python3.8/site-packages/torch/nn/modules/module.py", line 1501, in _call_impl
+    return forward_call(*args, **kwargs)
+  File "/home/ubuntu/.local/lib/python3.8/site-packages/torch/nn/modules/loss.py", line 1174, in forward
+    return F.cross_entropy(input, target, weight=self.weight,
+  File "/home/ubuntu/.local/lib/python3.8/site-packages/torch/nn/functional.py", line 3029, in cross_entropy
+    return torch._C._nn.cross_entropy_loss(input, target, weight, _Reduction.get_enum(reduction), ignore_index, label_smoothing)
+torch.cuda.OutOfMemoryError: CUDA out of memory. Tried to allocate 1.95 GiB (GPU 0; 22.06 GiB total capacity; 15.54 GiB already allocated; 570.44 MiB free; 20.39 GiB reserved in total by PyTorch) If reserved memory is >> allocated memory try setting max_split_size_mb to avoid fragmentation.  See documentation for Memory Management and PYTORCH_CUDA_ALLOC_CONF
+ 17%|█▋        | 67/389 [35:28<2:50:30, 31.77s/it]
+```
+
+
+#### Lora distributed training
+Finetune scripts can not auto detect and adapt the code to multi-GPU. It results in some errors and I document them here https://github.com/tloen/alpaca-lora/issues/188. So currently, I am still using one GPU to fine tune Lora. 
+
+
+
+
+
