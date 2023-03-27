@@ -22,12 +22,20 @@ git clone https://github.com/nebuly-ai/nebullvm.git
 ## Llama native GPU inference
 
 ```
-# download models
+# download models -> this way has been blocked..
 wget https://raw.githubusercontent.com/shawwn/llama-dl/main/llama.sh
 # update model to only download 7B
 MODEL_SIZE=7B TARGET_FOLDER=/home/ubuntu/models bash llama.sh
+```
 
 
+```
+# download model from Hugging Face
+git clone https://huggingface.co/nyanko7/LLaMA-7B
+```
+
+
+```
 python3 -m torch.distributed.run  --nproc_per_node 1 example.py --ckpt_dir /home/ubuntu/models/7B --tokenizer_path /home/ubuntu/models/tokenizer.model
 
 usage: run.py [-h] [--nnodes NNODES] [--nproc_per_node NPROC_PER_NODE] [--rdzv_backend RDZV_BACKEND] [--rdzv_endpoint RDZV_ENDPOINT]
