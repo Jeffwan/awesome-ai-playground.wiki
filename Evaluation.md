@@ -1,5 +1,6 @@
 ## Setup
-document most of the steps here https://github.com/EleutherAI/lm-evaluation-harness/issues/401#issuecomment-1487600210.
+
+I document most of the steps here https://github.com/EleutherAI/lm-evaluation-harness/issues/401#issuecomment-1487600210.
 
 ```
 # 1. Install lm-eval
@@ -32,9 +33,98 @@ vim ~/.cache/huggingface/hub/models--decapoda-research--llama-7b-hf/snapshots/5f
 python main.py --model hf-causal --model_args pretrained=decapoda-research/llama-7b-hf --device cuda  --tasks boolq,piqa,hellaswag,winogrande,arc_easy,arc_challenge,copa,openbookqa
 ```
 
-## Logs
+## Metrics Evaluation
 
-it will download lots of dataset through HuggingFace dataset downloader.
+|                  | BoolQ | PIQA | HellaSwag | WinoGrande | Arc-challenges | OBQA |
+|------------------|-------|------|-----------|------------|----------------|------|
+| LLaMA-7B-paper   | 76.5  | 79.8 | 76.1      | 70.1       | 47.6           | 57.2 |
+| LLaMA-7B-lm-eval | 73.1  | 78.3 | 56.4      | 67.1       | 38.2           | 28.0 |
+
+![image](https://user-images.githubusercontent.com/4739316/228375025-6cb5fb54-b0e7-40f9-965f-35b777348d36.png)
+> note: screenshot is from paper https://arxiv.org/pdf/2302.13971.pdf
+
+For some dataset, it looks big difference between paper and evaluation tool.
+
+
+## Problems
+
+- Problem 1: Tokenizer class LLaMATokenizer does not exist or is not currently imported.
+It's because `decapoda-research/llama-7b-hf` used unstable transformer version to dump the tokenizer setting. This has been fixed in latest version (master version). 
+
+```
+Selected Tasks: ['arc_easy', 'hellaswag', 'piqa', 'openbookqa', 'arc_challenge', 'boolq', 'winogrande', 'copa']
+Downloading (…)lve/main/config.json: 100%|██████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████| 427/427 [00:00<00:00, 124kB/s]
+Downloading (…)okenizer_config.json: 100%|█████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████| 141/141 [00:00<00:00, 49.9kB/s]
+Traceback (most recent call last):
+  File "main.py", line 108, in <module>
+    main()
+  File "main.py", line 79, in main
+    results = evaluator.simple_evaluate(
+  File "/home/ubuntu/lm-evaluation-harness/lm_eval/utils.py", line 160, in _wrapper
+    return fn(*args, **kwargs)
+  File "/home/ubuntu/lm-evaluation-harness/lm_eval/evaluator.py", line 64, in simple_evaluate
+    lm = lm_eval.models.get_model(model).create_from_arg_string(
+  File "/home/ubuntu/lm-evaluation-harness/lm_eval/base.py", line 114, in create_from_arg_string
+    return cls(**args, **args2)
+  File "/home/ubuntu/lm-evaluation-harness/lm_eval/models/huggingface.py", line 155, in __init__
+    self.tokenizer = self._create_auto_tokenizer(
+  File "/home/ubuntu/lm-evaluation-harness/lm_eval/models/huggingface.py", line 374, in _create_auto_tokenizer
+    tokenizer = super()._create_auto_tokenizer(
+  File "/home/ubuntu/lm-evaluation-harness/lm_eval/models/huggingface.py", line 221, in _create_auto_tokenizer
+    tokenizer = self.AUTO_TOKENIZER_CLASS.from_pretrained(
+  File "/home/ubuntu/transformers/src/transformers/models/auto/tokenization_auto.py", line 686, in from_pretrained
+    raise ValueError(
+ValueError: Tokenizer class LLaMATokenizer does not exist or is not currently imported.
+```
+
+Just change tokenizer_class to `LlamaTokenizer`
+```
+vim ~/.cache/huggingface/hub/models--decapoda-research--llama-7b-hf/snapshots/5f98eefcc80e437ef68d457ad7bf167c2c6a1348/tokenizer_config.json
+
+```
+
+- Problem 2: SentencePiece is missing.
+
+This should be a dependency of lm-evaluation-harness. However, the requirements.txt is not a freezed list.
+https://github.com/EleutherAI/lm-evaluation-harness/blob/50eb80ba5f23bde87cb80bbe1f1633bb98038e58/requirements.txt#L1
+This should definitely be improved in the future.
+
+```
+Selected Tasks: ['boolq', 'piqa', 'hellaswag', 'copa', 'arc_easy', 'arc_challenge', 'winogrande', 'openbookqa']
+Traceback (most recent call last):
+  File "main.py", line 108, in <module>
+    main()
+  File "main.py", line 79, in main
+    results = evaluator.simple_evaluate(
+  File "/home/ubuntu/lm-evaluation-harness/lm_eval/utils.py", line 160, in _wrapper
+    return fn(*args, **kwargs)
+  File "/home/ubuntu/lm-evaluation-harness/lm_eval/evaluator.py", line 64, in simple_evaluate
+    lm = lm_eval.models.get_model(model).create_from_arg_string(
+  File "/home/ubuntu/lm-evaluation-harness/lm_eval/base.py", line 114, in create_from_arg_string
+    return cls(**args, **args2)
+  File "/home/ubuntu/lm-evaluation-harness/lm_eval/models/huggingface.py", line 155, in __init__
+    self.tokenizer = self._create_auto_tokenizer(
+  File "/home/ubuntu/lm-evaluation-harness/lm_eval/models/huggingface.py", line 374, in _create_auto_tokenizer
+    tokenizer = super()._create_auto_tokenizer(
+  File "/home/ubuntu/lm-evaluation-harness/lm_eval/models/huggingface.py", line 221, in _create_auto_tokenizer
+    tokenizer = self.AUTO_TOKENIZER_CLASS.from_pretrained(
+  File "/home/ubuntu/transformers/src/transformers/models/auto/tokenization_auto.py", line 689, in from_pretrained
+    return tokenizer_class.from_pretrained(pretrained_model_name_or_path, *inputs, **kwargs)
+  File "/home/ubuntu/transformers/src/transformers/utils/import_utils.py", line 1065, in __getattribute__
+    requires_backends(cls, cls._backends)
+  File "/home/ubuntu/transformers/src/transformers/utils/import_utils.py", line 1053, in requires_backends
+    raise ImportError("".join(failed))
+ImportError:
+LlamaTokenizer requires the SentencePiece library but it was not found in your environment. Checkout the instructions on the
+installation page of its repo: https://github.com/google/sentencepiece#installation and follow the ones
+that match your environment. Please note that you may need to restart your runtime after installation.
+```
+
+
+---
+
+Logs
+
 
 ```
 python main.py --model hf-causal --model_args pretrained=decapoda-research/llama-7b-hf --device cuda  --tasks boolq,piqa,hellaswag,winogrande,arc_easy,arc_challenge,copa,openbookqa
@@ -252,78 +342,3 @@ hf-causal (pretrained=decapoda-research/llama-7b-hf), limit: None, provide_descr
 
 ```
 
-
-
-## Problems
-
-- Problem 1: Tokenizer class LLaMATokenizer does not exist or is not currently imported.
-It's because `decapoda-research/llama-7b-hf` used unstable transformer version to dump the tokenizer setting. This has been fixed in latest version (master version). 
-
-```
-Selected Tasks: ['arc_easy', 'hellaswag', 'piqa', 'openbookqa', 'arc_challenge', 'boolq', 'winogrande', 'copa']
-Downloading (…)lve/main/config.json: 100%|██████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████| 427/427 [00:00<00:00, 124kB/s]
-Downloading (…)okenizer_config.json: 100%|█████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████| 141/141 [00:00<00:00, 49.9kB/s]
-Traceback (most recent call last):
-  File "main.py", line 108, in <module>
-    main()
-  File "main.py", line 79, in main
-    results = evaluator.simple_evaluate(
-  File "/home/ubuntu/lm-evaluation-harness/lm_eval/utils.py", line 160, in _wrapper
-    return fn(*args, **kwargs)
-  File "/home/ubuntu/lm-evaluation-harness/lm_eval/evaluator.py", line 64, in simple_evaluate
-    lm = lm_eval.models.get_model(model).create_from_arg_string(
-  File "/home/ubuntu/lm-evaluation-harness/lm_eval/base.py", line 114, in create_from_arg_string
-    return cls(**args, **args2)
-  File "/home/ubuntu/lm-evaluation-harness/lm_eval/models/huggingface.py", line 155, in __init__
-    self.tokenizer = self._create_auto_tokenizer(
-  File "/home/ubuntu/lm-evaluation-harness/lm_eval/models/huggingface.py", line 374, in _create_auto_tokenizer
-    tokenizer = super()._create_auto_tokenizer(
-  File "/home/ubuntu/lm-evaluation-harness/lm_eval/models/huggingface.py", line 221, in _create_auto_tokenizer
-    tokenizer = self.AUTO_TOKENIZER_CLASS.from_pretrained(
-  File "/home/ubuntu/transformers/src/transformers/models/auto/tokenization_auto.py", line 686, in from_pretrained
-    raise ValueError(
-ValueError: Tokenizer class LLaMATokenizer does not exist or is not currently imported.
-```
-
-Just change tokenizer_class to `LlamaTokenizer`
-```
-vim ~/.cache/huggingface/hub/models--decapoda-research--llama-7b-hf/snapshots/5f98eefcc80e437ef68d457ad7bf167c2c6a1348/tokenizer_config.json
-
-```
-
-- Problem 2: SentencePiece is missing.
-
-This should be a dependency of lm-evaluation-harness. However, the requirements.txt is not a freezed list.
-https://github.com/EleutherAI/lm-evaluation-harness/blob/50eb80ba5f23bde87cb80bbe1f1633bb98038e58/requirements.txt#L1
-This should definitely be improved in the future.
-
-```
-Selected Tasks: ['boolq', 'piqa', 'hellaswag', 'copa', 'arc_easy', 'arc_challenge', 'winogrande', 'openbookqa']
-Traceback (most recent call last):
-  File "main.py", line 108, in <module>
-    main()
-  File "main.py", line 79, in main
-    results = evaluator.simple_evaluate(
-  File "/home/ubuntu/lm-evaluation-harness/lm_eval/utils.py", line 160, in _wrapper
-    return fn(*args, **kwargs)
-  File "/home/ubuntu/lm-evaluation-harness/lm_eval/evaluator.py", line 64, in simple_evaluate
-    lm = lm_eval.models.get_model(model).create_from_arg_string(
-  File "/home/ubuntu/lm-evaluation-harness/lm_eval/base.py", line 114, in create_from_arg_string
-    return cls(**args, **args2)
-  File "/home/ubuntu/lm-evaluation-harness/lm_eval/models/huggingface.py", line 155, in __init__
-    self.tokenizer = self._create_auto_tokenizer(
-  File "/home/ubuntu/lm-evaluation-harness/lm_eval/models/huggingface.py", line 374, in _create_auto_tokenizer
-    tokenizer = super()._create_auto_tokenizer(
-  File "/home/ubuntu/lm-evaluation-harness/lm_eval/models/huggingface.py", line 221, in _create_auto_tokenizer
-    tokenizer = self.AUTO_TOKENIZER_CLASS.from_pretrained(
-  File "/home/ubuntu/transformers/src/transformers/models/auto/tokenization_auto.py", line 689, in from_pretrained
-    return tokenizer_class.from_pretrained(pretrained_model_name_or_path, *inputs, **kwargs)
-  File "/home/ubuntu/transformers/src/transformers/utils/import_utils.py", line 1065, in __getattribute__
-    requires_backends(cls, cls._backends)
-  File "/home/ubuntu/transformers/src/transformers/utils/import_utils.py", line 1053, in requires_backends
-    raise ImportError("".join(failed))
-ImportError:
-LlamaTokenizer requires the SentencePiece library but it was not found in your environment. Checkout the instructions on the
-installation page of its repo: https://github.com/google/sentencepiece#installation and follow the ones
-that match your environment. Please note that you may need to restart your runtime after installation.
-```
