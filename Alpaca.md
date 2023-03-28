@@ -684,6 +684,19 @@ This share link expires in 72 hours. For free permanent hosting and GPU upgrades
 
 
 #### Lora distributed training
-Finetune scripts can not auto detect and adapt the code to multi-GPU. It results in some errors and I document them here https://github.com/tloen/alpaca-lora/issues/188. So currently, I am still using one GPU to fine tune Lora. 
+
+~~Finetune scripts can not auto detect and adapt the code to multi-GPU. It results in some errors and I document them here https://github.com/tloen/alpaca-lora/issues/188. So currently, I am still using one GPU to fine tune Lora.~~
+
+After reviewing the original issue https://github.com/tloen/alpaca-lora/issues/191 and https://github.com/tloen/alpaca-lora/issues/191, I notice I didn't carefully tune the batch parameters. It actually works after I optimize global batch and per device batch size.
+
+```
+WORLD_SIZE=4 CUDA_VISIBLE_DEVICES=0,1,2,3 torchrun --nproc_per_node=4 --master_port=3192 finetune.py \
+    --base_model '/root/llama-7b-hf/' \
+    --data_path './alpaca_data_cleaned.json' \
+    --output_dir './lora-alpaca' \
+    --batch_size 512 \
+    --micro_batch_size 64
+```
+
 
 
