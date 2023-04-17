@@ -4,6 +4,7 @@
 sudo apt update
 sudo apt install -y git vim tree make gcc git-lfs
 sudo apt install -y python3 python3-pip python3-setuptools
+python3 -m pip install --upgrade pip
 pip install -U pip setuptools 
 ```
 
