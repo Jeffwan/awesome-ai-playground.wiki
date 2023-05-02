@@ -1,4 +1,4 @@
-## Prepare Vicuna weights
+## Prepare Vicuna models
 
 ```
 git clone https://github.com/lm-sys/FastChat.git /tmp/FastChat && pip3 install -e /tmp/FastChat/
@@ -28,3 +28,11 @@ python3 -m fastchat.model.apply_delta \
     --target-model-path /home/ubuntu/vicuna-7b
 
 ```
+
+## Inference 
+
+```
+python3 -m fastchat.serve.cli --model-path ~/vicuna-7b
+```
+
+
